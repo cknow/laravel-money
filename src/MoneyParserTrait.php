@@ -69,7 +69,12 @@ trait MoneyParserTrait
 
         $currencies = $currencies ?: static::getCurrencies();
 
-        if (is_float($value) || filter_var($value, FILTER_VALIDATE_FLOAT)) {
+        if (is_float($value) || filter_var($value, FILTER_VALIDATE_FLOAT) !== false) {
+            // PHP casts very small and very large floats to scientific notation, which the decimal parser rejects...
+            if (is_float($value) && stripos((string) $value, 'e') !== false) {
+                $value = number_format($value, $currencies->subunitFor($currency), '.', '');
+            }
+
             return static::parseByDecimal($value, $currency, $currencies, $convert);
         }
 

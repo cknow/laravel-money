@@ -38,6 +38,28 @@ class MoneyParserTraitTest extends TestCase
         static::assertEquals(Money::parse(new \Money\Money(100, new Currency('USD'))), Money::USD(100));
     }
 
+    public function test_parse_zero()
+    {
+        static::assertEquals(Money::parse(0.00, 'USD'), Money::USD(0));
+        static::assertEquals(Money::parse('0.00', 'USD'), Money::USD(0));
+        static::assertEquals(Money::parse('-0.00', 'USD'), Money::USD(0));
+    }
+
+    public function test_parse_float_in_scientific_notation()
+    {
+        static::assertEquals(Money::parse(0.1 + 0.2 - 0.3, 'USD'), Money::USD(0));
+        static::assertEquals(Money::parse(0.3 - 0.2 - 0.1, 'USD'), Money::USD(0));
+        static::assertEquals(Money::parse(0.00005, 'XBT'), Money::XBT(5000));
+        static::assertEquals(Money::parse(-1.5E+15, 'USD'), Money::USD('-150000000000000000'));
+    }
+
+    public function test_parse_string_in_scientific_notation()
+    {
+        $this->expectException(ParserException::class);
+
+        Money::parse('1e3', 'USD');
+    }
+
     public function test_parse_by_aggregate()
     {
         $parsers = [
